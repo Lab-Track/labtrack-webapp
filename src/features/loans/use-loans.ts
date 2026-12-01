@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { fetchEmprestimos, fetchProfessores, registrarDevolucao, registrarEmprestimo } from './api'
+import {
+  atualizarEmprestimo,
+  fetchEmprestimos,
+  fetchProfessores,
+  registrarDevolucao,
+  registrarEmprestimo,
+} from './api'
 
 export function useEmprestimos() {
   return useQuery({
@@ -29,6 +35,21 @@ export function useRegistrarEmprestimo() {
     },
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : 'Não foi possível registrar o empréstimo.')
+    },
+  })
+}
+
+export function useAtualizarEmprestimo() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: atualizarEmprestimo,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['emprestimos'] })
+      toast.success('Empréstimo atualizado com sucesso.')
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível atualizar o empréstimo.')
     },
   })
 }
