@@ -24,12 +24,12 @@ const SIDEBAR_COLLAPSED_KEY = 'labtrack-sidebar-collapsed'
 interface NavItem {
   label: string
   icon: ComponentType<{ className?: string }>
-  to?: '/equipment' | '/loans' | '/students'
+  to?: '/' | '/equipment' | '/loans' | '/students'
   badge?: number
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard', icon: LayoutDashboard },
+  { label: 'Dashboard', icon: LayoutDashboard, to: '/' },
   { label: 'Equipamentos', icon: Cpu, to: '/equipment' },
   { label: 'Empréstimos', icon: ArrowLeftRight, to: '/loans' },
   { label: 'Alunos', icon: Users, to: '/students' },
@@ -78,6 +78,7 @@ function NavRow({ item, expanded }: { item: NavItem; expanded: boolean }) {
   return (
     <Link
       to={item.to}
+      activeOptions={{ exact: item.to === '/' }}
       className={cn(
         rowClassName,
         'cursor-pointer text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground'
