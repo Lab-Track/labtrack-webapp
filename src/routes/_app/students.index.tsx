@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { StudentLoansPage } from '@/features/students/components/student-loans-page'
+import { StudentListPage } from '@/features/students/components/student-list-page'
 
 export const Route = createFileRoute('/_app/students/')({
   staticData: {
     title: 'Alunos',
-    subtitle: 'Consulte os equipamentos emprestados a um aluno pela matrícula.',
+    subtitle: 'Alunos cadastrados a partir da matrícula — chave única no sistema.',
   },
-  component: StudentLoansPage,
+  component: StudentListPage,
 })

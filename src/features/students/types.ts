@@ -11,3 +11,15 @@ export interface EquipamentoEmprestadoAluno {
   previsaoDevolucao: string
   status: StatusEmprestimo
 }
+
+export interface AlunoLista {
+  id: string
+  nome: string
+  matricula: string
+  email: string
+  telefone: string
+  confiabilidade: number
+  // Professor do empréstimo mais recente do aluno; nulo se ele nunca pegou nada emprestado.
+  professor: string | null
+  emAtraso: boolean
+}
