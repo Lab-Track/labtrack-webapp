@@ -23,3 +23,25 @@ export interface AlunoLista {
   professor: string | null
   emAtraso: boolean
 }
+
+export interface AlunoDetalhe {
+  nome: string
+  matricula: string
+  email: string
+  telefone: string
+  confiabilidade: number
+}
+
+export type TipoEventoHistoricoAluno = 'RETIRADA' | 'DEVOLUCAO'
+
+export interface EventoHistoricoAluno {
+  id: string
+  tipo: TipoEventoHistoricoAluno
+  data: string
+  equipamentoId: string
+  equipamentoNome: string
+  professor: string
+  quantidade: number
+  // Condição do equipamento na devolução; nulo para eventos de RETIRADA.
+  condicaoDevolucao: string | null
+}
