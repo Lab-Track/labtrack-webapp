@@ -24,7 +24,7 @@ const SIDEBAR_COLLAPSED_KEY = 'labtrack-sidebar-collapsed'
 interface NavItem {
   label: string
   icon: ComponentType<{ className?: string }>
-  to?: '/' | '/equipment' | '/loans' | '/students'
+  to?: '/' | '/equipment' | '/loans' | '/students' | '/alerts'
   badge?: number
 }
 
@@ -34,7 +34,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Empréstimos', icon: ArrowLeftRight, to: '/loans' },
   { label: 'Alunos', icon: Users, to: '/students' },
   { label: 'Histórico', icon: History },
-  { label: 'Alertas', icon: Bell, badge: 3 },
+  { label: 'Alertas', icon: Bell, badge: 3, to: '/alerts' },
   { label: 'Relatórios', icon: FileText },
   { label: 'Configurações', icon: Settings },
 ]
