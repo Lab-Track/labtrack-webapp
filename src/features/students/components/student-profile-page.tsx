@@ -1,28 +1,14 @@
-import { useState, type FormEvent } from 'react'
-import { useNavigate } from '@tanstack/react-router'
-import { Search } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowLeft } from 'lucide-react'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { formatDate, formatDateTime } from '@/lib/utils'
 import { LoanStatusBadge } from '@/features/loans/components/loan-status-badge'
 import { AlunoNaoEncontradoError } from '../api'
 import { useEmprestimosAtivosDoAluno } from '../use-student-loans'
 
-export function StudentLoansPage() {
+export function StudentProfilePage({ matricula }: { matricula: string }) {
   const navigate = useNavigate()
-  const [input, setInput] = useState('')
-  const [matricula, setMatricula] = useState<string | null>(null)
   const query = useEmprestimosAtivosDoAluno(matricula)
-
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    const valor = input.trim()
-    if (!valor) return
-    // Mesma matrícula não muda o estado, então a consulta não rodaria de novo sozinha.
-    if (valor === matricula) query.refetch()
-    else setMatricula(valor)
-  }
 
   function abrirEquipamento(id: string) {
     navigate({ to: '/equipment/$id', params: { id } })
@@ -32,28 +18,25 @@ export function StudentLoansPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-6">
-      <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-64 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder="Buscar por matrícula"
-            aria-label="Matrícula do aluno"
-            className="h-10 rounded-full pl-8"
-          />
-        </div>
-        <Button type="submit" size="lg" className="rounded-full" disabled={!input.trim()}>
-          Buscar
-        </Button>
-      </form>
+      <Link
+        to="/students"
+        className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" />
+        Voltar para Alunos
+      </Link>
+
+      <div>
+        <h1 className="text-lg font-semibold text-foreground">Perfil do aluno</h1>
+        <p className="text-sm text-muted-foreground">Matrícula {matricula}</p>
+      </div>
 
       <Card className="p-4">
-        {matricula === null ? (
-          <p className="px-2 py-6 text-center text-sm text-muted-foreground">
-            Informe a matrícula para ver os equipamentos emprestados ao aluno.
-          </p>
-        ) : query.isFetching ? (
+        <h2 className="mb-3 text-sm font-semibold text-foreground">
+          Equipamentos emprestados atualmente
+        </h2>
+
+        {query.isFetching ? (
           <p className="px-2 py-6 text-center text-sm text-muted-foreground">
             Buscando empréstimos...
           </p>

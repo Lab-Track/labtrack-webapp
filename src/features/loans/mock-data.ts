@@ -28,6 +28,18 @@ export const MOCK_ALUNOS: Record<string, AlunoResumo> = {
     email: 'maria.lima@aluno.ifma.edu.br',
     telefone: '(98) 99888-2211',
   },
+  '2023099001': {
+    nome: 'Juliana Alves',
+    matricula: '2023099001',
+    email: 'juliana.alves@aluno.ifma.edu.br',
+    telefone: '(98) 99777-6655',
+  },
+  '2021065534': {
+    nome: 'Luís Henrique',
+    matricula: '2021065534',
+    email: 'luis.henrique@aluno.ifma.edu.br',
+    telefone: '(98) 99456-7788',
+  },
 }
 
 export const MOCK_EMPRESTIMOS: Emprestimo[] = [
