@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Search } from 'lucide-react'
+import { CalendarClock, Pencil, Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
@@ -7,6 +7,8 @@ import { formatDate, formatDateTime } from '@/lib/utils'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { useEmprestimos } from '../use-loans'
 import type { Emprestimo, StatusEmprestimo } from '../types'
+import { EditLoanDialog } from './edit-loan-dialog'
+import { ExtendLoanDialog } from './extend-loan-dialog'
 import { LoanStatusBadge } from './loan-status-badge'
 import { NewLoanDialog } from './new-loan-dialog'
 import { ReturnLoanDialog } from './return-loan-dialog'
@@ -21,6 +23,8 @@ export function LoansPage() {
   const [status, setStatus] = useState<StatusEmprestimo | null>(null)
   const [newLoanOpen, setNewLoanOpen] = useState(false)
   const [returnTarget, setReturnTarget] = useState<Emprestimo | null>(null)
+  const [extendTarget, setExtendTarget] = useState<Emprestimo | null>(null)
+  const [editTarget, setEditTarget] = useState<Emprestimo | null>(null)
   const debouncedSearch = useDebouncedValue(search, 300)
 
   const emprestimosQuery = useEmprestimos()
@@ -106,7 +110,7 @@ export function LoansPage() {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-sm">
+            <table className="w-full min-w-[880px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs font-semibold tracking-wide text-muted-foreground">
                   <th className="px-2 py-2 font-semibold">Equipamento</th>
@@ -147,13 +151,33 @@ export function LoansPage() {
                       <LoanStatusBadge status={emprestimo.status} />
                     </td>
                     <td className="px-2 py-3 text-right">
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => setReturnTarget(emprestimo)}
-                      >
-                        Devolver
-                      </Button>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setExtendTarget(emprestimo)}
+                        >
+                          <CalendarClock className="size-3.5" />
+                          Prorrogar
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setEditTarget(emprestimo)}
+                        >
+                          <Pencil className="size-3.5" />
+                          Editar
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => setReturnTarget(emprestimo)}
+                        >
+                          Devolver
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -168,6 +192,18 @@ export function LoansPage() {
         emprestimo={returnTarget}
         onOpenChange={(open) => {
           if (!open) setReturnTarget(null)
+        }}
+      />
+      <ExtendLoanDialog
+        emprestimo={extendTarget}
+        onOpenChange={(open) => {
+          if (!open) setExtendTarget(null)
+        }}
+      />
+      <EditLoanDialog
+        emprestimo={editTarget}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null)
         }}
       />
     </div>

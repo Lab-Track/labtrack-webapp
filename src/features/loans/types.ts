@@ -28,6 +28,8 @@ export interface Emprestimo {
   quantidade: number
   aluno: AlunoResumo
   professor: string
+  professorId: string
+  observacoes: string | null
   tecnicoResponsavel: string
   dataSaida: string
   previsaoDevolucao: string
