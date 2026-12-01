@@ -279,3 +279,82 @@ export async function excluirEquipamento(id: string): Promise<void> {
     throw new Error(`Falha ao excluir equipamento ${id}: ${response.status}`)
   }
 }
+
+export interface CadastrarEquipamentoInput {
+  nome: string
+  laboratorio: string
+  quantidade: number
+  status: StatusEquipamento
+  foto: File
+}
+
+async function parseErrorMessage(response: Response, fallback: string): Promise<string> {
+  try {
+    const body = await response.json()
+    return body.message ?? fallback
+  } catch {
+    return fallback
+  }
+}
+
+async function uploadFotoEquipamento(foto: File): Promise<string> {
+  const formData = new FormData()
+  formData.append('foto', foto)
+
+  const response = await fetch(`${API_URL}/api/equipment/photos`, {
+    method: 'POST',
+    headers: buildAuthHeaders(),
+    body: formData,
+  })
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, 'Falha ao enviar a foto do equipamento'))
+  }
+  const body: { fotoUrl: string } = await response.json()
+  return body.fotoUrl
+}
+
+async function criarEquipamentoMock(input: CadastrarEquipamentoInput): Promise<Equipamento> {
+  await delay(MOCK_DELAY_MS)
+  const novoId = String(Math.max(0, ...MOCK_EQUIPAMENTOS.map((item) => Number(item.id))) + 1)
+  const equipamento: Equipamento = {
+    id: novoId,
+    nome: input.nome,
+    codigo: `EQ-${novoId.padStart(3, '0')}`,
+    fotoUrl: null,
+    status: input.status,
+    categoria: 'Sem categoria',
+    laboratorio: input.laboratorio,
+    bancada: null,
+    qtdDisponivel: input.quantidade,
+    qtdTotal: input.quantidade,
+    projeto: null,
+    cadastradoEm: new Date().toISOString(),
+  }
+  MOCK_EQUIPAMENTOS.unshift(equipamento)
+  return equipamento
+}
+
+export async function criarEquipamento(
+  input: CadastrarEquipamentoInput
+): Promise<Equipamento> {
+  if (USE_MOCK) return criarEquipamentoMock(input)
+
+  const fotoUrl = await uploadFotoEquipamento(input.foto)
+
+  const response = await fetch(`${API_URL}/api/equipment`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...buildAuthHeaders() },
+    body: JSON.stringify({
+      nome: input.nome,
+      fotoUrl,
+      status: input.status,
+      laboratorio: input.laboratorio,
+      qtdTotal: input.quantidade,
+    }),
+  })
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, 'Falha ao cadastrar o equipamento'))
+  }
+  const raw: EquipamentoApiResponse = await response.json()
+  return normalizeEquipamento(raw)
+}
