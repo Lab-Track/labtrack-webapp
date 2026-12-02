@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/select'
 import { useCriarEquipamento } from '../use-equipment'
 import type { StatusEquipamento } from '../types'
+import { CategoryField } from './category-field'
 
 // Estados iniciais possíveis ao cadastrar — DANIFICADO e EMPRESTADO não fazem
 // sentido pra um equipamento que acabou de entrar no laboratório.
@@ -35,6 +36,7 @@ const ESTADOS_INICIAIS: { value: StatusEquipamento; label: string }[] = [
 const novoEquipamentoSchema = z.object({
   nome: z.string().min(1, 'Informe o nome do equipamento'),
   laboratorio: z.string().min(1, 'Informe a localização'),
+  categoria: z.string(),
   quantidade: z.number().min(1, 'Informe ao menos 1 unidade'),
   status: z.enum(['DISPONIVEL', 'MANUTENCAO', 'INATIVO']),
   foto: z.instanceof(File, {
@@ -47,6 +49,7 @@ type NovoEquipamentoForm = z.infer<typeof novoEquipamentoSchema>
 const formDefaultValues = (): Omit<NovoEquipamentoForm, 'foto'> => ({
   nome: '',
   laboratorio: '',
+  categoria: '',
   quantidade: 1,
   status: 'DISPONIVEL',
 })
@@ -125,6 +128,11 @@ export function NewEquipmentDialog({
                 <span className="text-xs text-destructive">{errors.quantidade.message}</span>
               )}
             </div>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <Label>Categoria</Label>
+            <CategoryField control={control} name="categoria" />
           </div>
 
           <div className="flex flex-col gap-1">

@@ -1,4 +1,4 @@
-import { Power, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,10 +12,9 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import type { Equipamento } from '../types'
-import { useExcluirEquipamento, useUpdateStatusEquipamento } from '../use-equipment-detail'
+import { useExcluirEquipamento } from '../use-equipment-detail'
 
 export function EquipmentDangerZone({ equipamento }: { equipamento: Equipamento }) {
-  const updateStatus = useUpdateStatusEquipamento(equipamento.id)
   const excluir = useExcluirEquipamento(equipamento.id)
   const blocked = equipamento.status === 'EMPRESTADO'
 
@@ -23,19 +22,9 @@ export function EquipmentDangerZone({ equipamento }: { equipamento: Equipamento 
     <div className="rounded-xl border border-border bg-background p-4">
       <h2 className="mb-1 text-sm font-semibold text-foreground">Zona de risco</h2>
       <p className="mb-3 text-sm text-muted-foreground">
-        Equipamentos com empréstimos ativos não podem ser inativados ou excluídos.
+        Equipamentos com empréstimo ativo não podem ser excluídos. Pra inativar ou colocar em
+        manutenção, use o status por unidade acima.
       </p>
-
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full justify-start border-[#B4740E]/30 text-[#B4740E] hover:bg-[#FEF3C7]"
-        disabled={blocked || updateStatus.isPending}
-        onClick={() => updateStatus.mutate('INATIVO')}
-      >
-        <Power className="size-4" />
-        Inativar equipamento
-      </Button>
 
       <AlertDialog>
         <AlertDialogTrigger asChild>
