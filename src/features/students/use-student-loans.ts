@@ -1,5 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
-import { AlunoNaoEncontradoError, fetchEmprestimosAtivosDoAluno } from './api'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import {
+  AlunoNaoEncontradoError,
+  DEFAULT_HISTORICO_PAGE_SIZE,
+  fetchAlunoDetalhe,
+  fetchEmprestimosAtivosDoAluno,
+  fetchHistoricoAluno,
+} from './api'
 
 export function useEmprestimosAtivosDoAluno(matricula: string | null) {
   return useQuery({
@@ -7,6 +13,28 @@ export function useEmprestimosAtivosDoAluno(matricula: string | null) {
     queryFn: () => fetchEmprestimosAtivosDoAluno(matricula!),
     enabled: matricula !== null,
     // Matrícula inexistente é resposta definitiva, não vale repetir.
+    retry: (failureCount, error) =>
+      !(error instanceof AlunoNaoEncontradoError) && failureCount < 2,
+  })
+}
+
+export function useAlunoDetalhe(matricula: string) {
+  return useQuery({
+    queryKey: ['alunos', matricula, 'detalhe'],
+    queryFn: () => fetchAlunoDetalhe(matricula),
+    retry: (failureCount, error) =>
+      !(error instanceof AlunoNaoEncontradoError) && failureCount < 2,
+  })
+}
+
+export function useHistoricoAluno(matricula: string) {
+  return useInfiniteQuery({
+    queryKey: ['alunos', matricula, 'historico'],
+    queryFn: ({ pageParam }) =>
+      fetchHistoricoAluno(matricula, { page: pageParam, pageSize: DEFAULT_HISTORICO_PAGE_SIZE }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
     retry: (failureCount, error) =>
       !(error instanceof AlunoNaoEncontradoError) && failureCount < 2,
   })

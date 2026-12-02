@@ -4,7 +4,7 @@ import { EquipmentDangerZone } from './equipment-danger-zone'
 import { EquipmentDetailError } from './equipment-detail-error'
 import { EquipmentDetailSummary } from './equipment-detail-summary'
 import { EquipmentHistoryList } from './equipment-history-list'
-import { EquipmentStatusCard } from './equipment-status-card'
+import { EquipmentUnitsCard } from './equipment-units-card'
 import { useEquipamento, useHistoricoEquipamento } from '../use-equipment-detail'
 
 export function EquipmentDetailPage({ id }: { id: string }) {
@@ -50,7 +50,7 @@ export function EquipmentDetailPage({ id }: { id: string }) {
           </div>
 
           <div className="flex flex-col gap-4">
-            <EquipmentStatusCard equipamento={equipamentoQuery.data} />
+            <EquipmentUnitsCard equipamento={equipamentoQuery.data} />
             <EquipmentDangerZone equipamento={equipamentoQuery.data} />
           </div>
         </div>

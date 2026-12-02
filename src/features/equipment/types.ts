@@ -26,6 +26,12 @@ export interface Equipamento {
   cadastradoEm: string
 }
 
+export interface UnidadeEquipamento {
+  id: string
+  unitNumber: number
+  status: StatusEquipamento
+}
+
 export type TipoMovimentacaoEquipamento = 'EMPRESTIMO' | 'DEVOLUCAO'
 
 export interface HistoricoEquipamentoItem {

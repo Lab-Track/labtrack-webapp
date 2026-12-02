@@ -20,6 +20,7 @@ export interface EquipmentFiltersProps {
   onProjetoIdChange: (value: string | null) => void
   projetos: Projeto[]
   total: number
+  onNewEquipment: () => void
 }
 
 export function EquipmentFilters({
@@ -31,6 +32,7 @@ export function EquipmentFilters({
   onProjetoIdChange,
   projetos,
   total,
+  onNewEquipment,
 }: EquipmentFiltersProps) {
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-4">
@@ -85,7 +87,12 @@ export function EquipmentFilters({
         </SelectContent>
       </Select>
 
-      <Button type="button" className="ml-auto h-11 px-5 text-base" size="lg">
+      <Button
+        type="button"
+        className="ml-auto h-11 px-5 text-base"
+        size="lg"
+        onClick={onNewEquipment}
+      >
         + Cadastrar equipamento
       </Button>
     </div>
