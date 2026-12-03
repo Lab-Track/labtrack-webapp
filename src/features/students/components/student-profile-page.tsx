@@ -6,6 +6,7 @@ import { cn, formatDate, formatDateTime } from '@/lib/utils'
 import { LoanStatusBadge } from '@/features/loans/components/loan-status-badge'
 import { AlunoNaoEncontradoError } from '../api'
 import { useAlunoDetalhe, useEmprestimosAtivosDoAluno, useHistoricoAluno } from '../use-student-loans'
+import { StudentDangerZone } from './student-danger-zone'
 
 function confiabilidadeCor(valor: number): string {
   if (valor >= 90) return '#178A4C'
@@ -260,6 +261,13 @@ export function StudentProfilePage({ matricula }: { matricula: string }) {
               </div>
             )}
           </Card>
+
+          {detalheQuery.data ? (
+            <StudentDangerZone
+              aluno={detalheQuery.data}
+              temEmprestimoAtivo={emprestimosAtivos.length > 0}
+            />
+          ) : null}
         </>
       )}
     </div>

@@ -1,7 +1,10 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import {
   AlunoNaoEncontradoError,
   DEFAULT_HISTORICO_PAGE_SIZE,
+  excluirAluno,
   fetchAlunoDetalhe,
   fetchEmprestimosAtivosDoAluno,
   fetchHistoricoAluno,
@@ -37,5 +40,22 @@ export function useHistoricoAluno(matricula: string) {
       lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
     retry: (failureCount, error) =>
       !(error instanceof AlunoNaoEncontradoError) && failureCount < 2,
+  })
+}
+
+export function useExcluirAluno(id: string) {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+
+  return useMutation({
+    mutationFn: () => excluirAluno(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['alunos'] })
+      toast.success('Aluno excluído com sucesso.')
+      navigate({ to: '/students' })
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível excluir o aluno.')
+    },
   })
 }

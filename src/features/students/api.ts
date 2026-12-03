@@ -270,6 +270,7 @@ async function fetchAlunoDetalheMock(matricula: string): Promise<AlunoDetalhe> {
   const aluno = MOCK_ALUNOS_LISTA.find((item) => item.matricula === matricula)
   if (!aluno) throw new AlunoNaoEncontradoError()
   return {
+    id: aluno.id,
     nome: aluno.nome,
     matricula: aluno.matricula,
     email: aluno.email,
@@ -289,6 +290,7 @@ export async function fetchAlunoDetalhe(matricula: string): Promise<AlunoDetalhe
     throw new Error(await parseErrorMessage(response, 'Falha ao buscar aluno'))
   }
   const raw: {
+    id: number
     name: string
     registrationNumber: string
     email: string
@@ -297,6 +299,7 @@ export async function fetchAlunoDetalhe(matricula: string): Promise<AlunoDetalhe
   } = await response.json()
 
   return {
+    id: String(raw.id),
     nome: raw.name,
     matricula: raw.registrationNumber,
     email: raw.email,
@@ -390,5 +393,25 @@ export async function fetchHistoricoAluno(
     pageSize: springPage.size,
     total: springPage.totalElements,
     totalPages: springPage.totalPages,
+  }
+}
+
+async function excluirAlunoMock(id: string): Promise<void> {
+  await delay(MOCK_DELAY_MS)
+  const index = MOCK_ALUNOS_LISTA.findIndex((item) => item.id === id)
+  if (index === -1) throw new AlunoNaoEncontradoError()
+  MOCK_ALUNOS_LISTA.splice(index, 1)
+}
+
+export async function excluirAluno(id: string): Promise<void> {
+  if (USE_MOCK) return excluirAlunoMock(id)
+
+  const response = await fetch(`${API_URL}/api/students/${id}`, {
+    method: 'DELETE',
+    headers: buildAuthHeaders(),
+  })
+  if (response.status === 404) throw new AlunoNaoEncontradoError()
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, 'Falha ao excluir aluno'))
   }
 }

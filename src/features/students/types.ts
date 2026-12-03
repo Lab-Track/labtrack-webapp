@@ -25,6 +25,7 @@ export interface AlunoLista {
 }
 
 export interface AlunoDetalhe {
+  id: string
   nome: string
   matricula: string
   email: string
