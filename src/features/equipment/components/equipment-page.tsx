@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { EquipmentFilters } from './equipment-filters'
 import { EquipmentGrid } from './equipment-grid'
+import { NewEquipmentDialog } from './new-equipment-dialog'
 import type { StatusEquipamento } from '../types'
 import { useEquipmentList } from '../use-equipment'
 import { useProjects } from '../use-projects'
@@ -10,6 +11,7 @@ export function EquipmentPage() {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<StatusEquipamento | null>(null)
   const [projetoId, setProjetoId] = useState<string | null>(null)
+  const [newEquipmentOpen, setNewEquipmentOpen] = useState(false)
   const debouncedSearch = useDebouncedValue(search, 300)
 
   const filters = useMemo(
@@ -35,6 +37,7 @@ export function EquipmentPage() {
         onProjetoIdChange={setProjetoId}
         projetos={projectsQuery.data ?? []}
         total={total}
+        onNewEquipment={() => setNewEquipmentOpen(true)}
       />
 
       <EquipmentGrid
@@ -44,6 +47,8 @@ export function EquipmentPage() {
         hasNextPage={equipmentQuery.hasNextPage ?? false}
         onLoadMore={equipmentQuery.fetchNextPage}
       />
+
+      <NewEquipmentDialog open={newEquipmentOpen} onOpenChange={setNewEquipmentOpen} />
     </div>
   )
 }

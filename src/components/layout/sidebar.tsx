@@ -4,19 +4,18 @@ import {
   ArrowLeftRight,
   Bell,
   Cpu,
-  FileText,
   History,
   LayoutDashboard,
   LogOut,
   PanelLeftOpen,
   Search,
-  Settings,
   Users,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ComponentType } from 'react'
 import { cn } from '@/lib/utils'
 import { clearToken } from '@/lib/auth'
+import { useAlertas } from '@/features/alerts/use-alerts'
 import { Logo, LogoFull } from './logo'
 
 const SIDEBAR_COLLAPSED_KEY = 'labtrack-sidebar-collapsed'
@@ -24,19 +23,17 @@ const SIDEBAR_COLLAPSED_KEY = 'labtrack-sidebar-collapsed'
 interface NavItem {
   label: string
   icon: ComponentType<{ className?: string }>
-  to?: '/equipment' | '/loans' | '/students'
+  to?: '/' | '/equipment' | '/loans' | '/students' | '/alerts'
   badge?: number
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard', icon: LayoutDashboard },
+  { label: 'Dashboard', icon: LayoutDashboard, to: '/' },
   { label: 'Equipamentos', icon: Cpu, to: '/equipment' },
   { label: 'Empréstimos', icon: ArrowLeftRight, to: '/loans' },
   { label: 'Alunos', icon: Users, to: '/students' },
   { label: 'Histórico', icon: History },
-  { label: 'Alertas', icon: Bell, badge: 3 },
-  { label: 'Relatórios', icon: FileText },
-  { label: 'Configurações', icon: Settings },
+  { label: 'Alertas', icon: Bell, to: '/alerts' },
 ]
 
 function NavRow({ item, expanded }: { item: NavItem; expanded: boolean }) {
@@ -78,6 +75,7 @@ function NavRow({ item, expanded }: { item: NavItem; expanded: boolean }) {
   return (
     <Link
       to={item.to}
+      activeOptions={{ exact: item.to === '/' }}
       className={cn(
         rowClassName,
         'cursor-pointer text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground'
@@ -106,6 +104,7 @@ export function Sidebar() {
   const [hovering, setHovering] = useState(false)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { alertas } = useAlertas()
 
   function handleLogout() {
     clearToken()
@@ -172,7 +171,11 @@ export function Sidebar() {
 
         <nav className="flex flex-col gap-1.5">
           {NAV_ITEMS.map((item) => (
-            <NavRow key={item.label} item={item} expanded={expanded} />
+            <NavRow
+              key={item.label}
+              item={item.to === '/alerts' ? { ...item, badge: alertas.length } : item}
+              expanded={expanded}
+            />
           ))}
         </nav>
       </div>

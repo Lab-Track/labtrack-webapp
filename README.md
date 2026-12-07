@@ -35,6 +35,23 @@ Instale as dependências do projeto:
 npm install
 ```
 
+## Configuração do ambiente
+
+Copie o arquivo de exemplo e ajuste se necessário:
+
+```bash
+cp .env.example .env
+```
+
+Variáveis:
+
+| Variável | Descrição |
+|---|---|
+| `VITE_API_URL` | URL base da [API do LabTrack](https://github.com/LabTrack/labtrack-api). Padrão `http://localhost:8080`, funciona se a API estiver rodando localmente (veja o README daquele repositório). |
+| `VITE_USE_MOCK_API` | Se `false`, as chamadas vão para a API real; se `true` (ou se a variável/arquivo `.env` não existir), o app usa dados fake embutidos, sem precisar da API no ar. |
+
+**Sem o arquivo `.env`, o app sobe em modo mock por padrão** — útil pra UI isolada, mas os dados não são reais. Para testar com a API, use o técnico de seed (`tecnico.teste` / `Senha@123`, criado pela migration do backend).
+
 ## Rodando o projeto
 
 Inicie o servidor de desenvolvimento:

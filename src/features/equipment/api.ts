@@ -1,4 +1,10 @@
-import type { Equipamento, Projeto, StatusEquipamento, HistoricoEquipamentoItem } from './types'
+import type {
+  Equipamento,
+  Projeto,
+  StatusEquipamento,
+  HistoricoEquipamentoItem,
+  UnidadeEquipamento,
+} from './types'
 import { MOCK_EQUIPAMENTOS, MOCK_HISTORICO_EQUIPAMENTOS, MOCK_PROJETOS } from './mock-data'
 import { getToken } from '@/lib/auth'
 
@@ -232,40 +238,11 @@ export async function fetchProjetos(): Promise<Projeto[]> {
   return projetos.map((projeto) => ({ ...projeto, id: String(projeto.id) }))
 }
 
-async function updateStatusEquipamentoMock(
-  id: string,
-  status: StatusEquipamento
-): Promise<Equipamento> {
-  await delay(MOCK_DELAY_MS)
-  const index = MOCK_EQUIPAMENTOS.findIndex((item) => item.id === id)
-  if (index === -1) throw new Error(`Equipamento não encontrado: ${id}`)
-  const equipamento = { ...MOCK_EQUIPAMENTOS[index], status }
-  MOCK_EQUIPAMENTOS[index] = equipamento
-  return equipamento
-}
-
 async function excluirEquipamentoMock(id: string): Promise<void> {
   await delay(MOCK_DELAY_MS)
   const index = MOCK_EQUIPAMENTOS.findIndex((item) => item.id === id)
   if (index === -1) throw new Error(`Equipamento não encontrado: ${id}`)
   MOCK_EQUIPAMENTOS.splice(index, 1)
-}
-
-export async function updateStatusEquipamento(
-  id: string,
-  status: StatusEquipamento
-): Promise<Equipamento> {
-  if (USE_MOCK) return updateStatusEquipamentoMock(id, status)
-
-  const response = await fetch(`${API_URL}/api/equipment/${id}/status`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...buildAuthHeaders() },
-    body: JSON.stringify({ status }),
-  })
-  if (!response.ok) {
-    throw new Error(`Falha ao atualizar status do equipamento ${id}: ${response.status}`)
-  }
-  return response.json()
 }
 
 export async function excluirEquipamento(id: string): Promise<void> {
@@ -278,4 +255,236 @@ export async function excluirEquipamento(id: string): Promise<void> {
   if (!response.ok) {
     throw new Error(`Falha ao excluir equipamento ${id}: ${response.status}`)
   }
+}
+
+export interface CadastrarEquipamentoInput {
+  nome: string
+  laboratorio: string
+  categoria: string
+  quantidade: number
+  status: StatusEquipamento
+  foto: File
+}
+
+export interface AtualizarEquipamentoInput {
+  nome: string
+  laboratorio: string
+  categoria: string
+  quantidade: number
+  projetoId: string | null
+  // Mantém a foto atual quando o técnico não escolhe uma nova (o backend exige fotoUrl sempre).
+  foto: File | null
+  fotoAtualUrl: string | null
+}
+
+async function parseErrorMessage(response: Response, fallback: string): Promise<string> {
+  try {
+    const body = await response.json()
+    return body.message ?? fallback
+  } catch {
+    return fallback
+  }
+}
+
+async function uploadFotoEquipamento(foto: File): Promise<string> {
+  const formData = new FormData()
+  formData.append('foto', foto)
+
+  const response = await fetch(`${API_URL}/api/equipment/photos`, {
+    method: 'POST',
+    headers: buildAuthHeaders(),
+    body: formData,
+  })
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, 'Falha ao enviar a foto do equipamento'))
+  }
+  const body: { fotoUrl: string } = await response.json()
+  return body.fotoUrl
+}
+
+async function criarEquipamentoMock(input: CadastrarEquipamentoInput): Promise<Equipamento> {
+  await delay(MOCK_DELAY_MS)
+  const novoId = String(Math.max(0, ...MOCK_EQUIPAMENTOS.map((item) => Number(item.id))) + 1)
+  const equipamento: Equipamento = {
+    id: novoId,
+    nome: input.nome,
+    codigo: `EQ-${novoId.padStart(3, '0')}`,
+    fotoUrl: null,
+    status: input.status,
+    categoria: input.categoria || 'Sem categoria',
+    laboratorio: input.laboratorio,
+    bancada: null,
+    qtdDisponivel: input.quantidade,
+    qtdTotal: input.quantidade,
+    projeto: null,
+    cadastradoEm: new Date().toISOString(),
+  }
+  MOCK_EQUIPAMENTOS.unshift(equipamento)
+  return equipamento
+}
+
+export async function criarEquipamento(
+  input: CadastrarEquipamentoInput
+): Promise<Equipamento> {
+  if (USE_MOCK) return criarEquipamentoMock(input)
+
+  const fotoUrl = await uploadFotoEquipamento(input.foto)
+
+  const response = await fetch(`${API_URL}/api/equipment`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...buildAuthHeaders() },
+    body: JSON.stringify({
+      nome: input.nome,
+      fotoUrl,
+      status: input.status,
+      categoria: input.categoria || undefined,
+      laboratorio: input.laboratorio,
+      qtdTotal: input.quantidade,
+    }),
+  })
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, 'Falha ao cadastrar o equipamento'))
+  }
+  const raw: EquipamentoApiResponse = await response.json()
+  return normalizeEquipamento(raw)
+}
+
+async function atualizarEquipamentoMock(
+  id: string,
+  input: AtualizarEquipamentoInput
+): Promise<Equipamento> {
+  await delay(MOCK_DELAY_MS)
+  const index = MOCK_EQUIPAMENTOS.findIndex((item) => item.id === id)
+  if (index === -1) throw new Error(`Equipamento não encontrado: ${id}`)
+  const projeto = input.projetoId
+    ? MOCK_PROJETOS.find((item) => item.id === input.projetoId) ?? null
+    : null
+  const equipamento: Equipamento = {
+    ...MOCK_EQUIPAMENTOS[index],
+    nome: input.nome,
+    laboratorio: input.laboratorio,
+    categoria: input.categoria || 'Sem categoria',
+    qtdTotal: input.quantidade,
+    projeto,
+  }
+  MOCK_EQUIPAMENTOS[index] = equipamento
+  return equipamento
+}
+
+export async function atualizarEquipamento(
+  id: string,
+  input: AtualizarEquipamentoInput
+): Promise<Equipamento> {
+  if (USE_MOCK) return atualizarEquipamentoMock(id, input)
+
+  const fotoUrl = input.foto ? await uploadFotoEquipamento(input.foto) : input.fotoAtualUrl
+  if (!fotoUrl) {
+    throw new Error('A foto de identificação é obrigatória.')
+  }
+
+  const response = await fetch(`${API_URL}/api/equipment/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...buildAuthHeaders() },
+    body: JSON.stringify({
+      nome: input.nome,
+      fotoUrl,
+      categoria: input.categoria || undefined,
+      laboratorio: input.laboratorio,
+      qtdTotal: input.quantidade,
+      projetoId: input.projetoId ? Number(input.projetoId) : undefined,
+    }),
+  })
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, 'Falha ao atualizar o equipamento'))
+  }
+  const raw: EquipamentoApiResponse = await response.json()
+  return normalizeEquipamento(raw)
+}
+
+// Status (DISPONIVEL/MANUTENCAO/DANIFICADO/INATIVO/EMPRESTADO) passou a valer por unidade, não
+// pro equipamento inteiro — evita que 1 de N unidades idênticas com problema torne as outras
+// indisponíveis também. equipamento.status (acima) continua um agregado só de leitura.
+const MOCK_UNIDADES: Record<string, UnidadeEquipamento[]> = {}
+
+function montarUnidadesMock(equipamento: Equipamento): UnidadeEquipamento[] {
+  const emprestadas = equipamento.qtdTotal - equipamento.qtdDisponivel
+  const statusDasLivres: StatusEquipamento =
+    equipamento.status === 'DISPONIVEL' || equipamento.status === 'EMPRESTADO'
+      ? 'DISPONIVEL'
+      : equipamento.status
+  return Array.from({ length: equipamento.qtdTotal }, (_, index) => ({
+    id: `${equipamento.id}-unidade-${index + 1}`,
+    unitNumber: index + 1,
+    status: index < emprestadas ? 'EMPRESTADO' : statusDasLivres,
+  }))
+}
+
+function unidadesMockDoEquipamento(equipamento: Equipamento): UnidadeEquipamento[] {
+  if (!MOCK_UNIDADES[equipamento.id]) {
+    MOCK_UNIDADES[equipamento.id] = montarUnidadesMock(equipamento)
+  }
+  return MOCK_UNIDADES[equipamento.id]
+}
+
+function agregarStatusMock(unidades: UnidadeEquipamento[]): StatusEquipamento {
+  const prioridade: StatusEquipamento[] = ['DISPONIVEL', 'EMPRESTADO', 'MANUTENCAO', 'DANIFICADO']
+  return prioridade.find((status) => unidades.some((u) => u.status === status)) ?? 'INATIVO'
+}
+
+async function fetchUnidadesEquipamentoMock(equipamentoId: string): Promise<UnidadeEquipamento[]> {
+  await delay(MOCK_DELAY_MS)
+  const equipamento = MOCK_EQUIPAMENTOS.find((item) => item.id === equipamentoId)
+  if (!equipamento) throw new Error(`Equipamento não encontrado: ${equipamentoId}`)
+  return unidadesMockDoEquipamento(equipamento)
+}
+
+async function atualizarStatusUnidadeMock(
+  equipamentoId: string,
+  unidadeId: string,
+  status: StatusEquipamento
+): Promise<UnidadeEquipamento> {
+  await delay(MOCK_DELAY_MS)
+  const equipamento = MOCK_EQUIPAMENTOS.find((item) => item.id === equipamentoId)
+  if (!equipamento) throw new Error(`Equipamento não encontrado: ${equipamentoId}`)
+  const unidades = unidadesMockDoEquipamento(equipamento)
+  const unidade = unidades.find((item) => item.id === unidadeId)
+  if (!unidade) throw new Error(`Unidade não encontrada: ${unidadeId}`)
+
+  unidade.status = status
+  equipamento.status = agregarStatusMock(unidades)
+  equipamento.qtdDisponivel = unidades.filter((item) => item.status === 'DISPONIVEL').length
+  return unidade
+}
+
+export async function fetchUnidadesEquipamento(equipamentoId: string): Promise<UnidadeEquipamento[]> {
+  if (USE_MOCK) return fetchUnidadesEquipamentoMock(equipamentoId)
+
+  const response = await fetch(`${API_URL}/api/equipment/${equipamentoId}/units`, {
+    headers: buildAuthHeaders(),
+  })
+  if (!response.ok) {
+    throw new Error(`Falha ao buscar unidades do equipamento: ${response.status}`)
+  }
+  const raw: { id: number; unitNumber: number; status: StatusEquipamento }[] = await response.json()
+  return raw.map((item) => ({ id: String(item.id), unitNumber: item.unitNumber, status: item.status }))
+}
+
+export async function atualizarStatusUnidade(
+  equipamentoId: string,
+  unidadeId: string,
+  status: StatusEquipamento,
+  motivo?: string
+): Promise<UnidadeEquipamento> {
+  if (USE_MOCK) return atualizarStatusUnidadeMock(equipamentoId, unidadeId, status)
+
+  const response = await fetch(`${API_URL}/api/equipment/${equipamentoId}/units/${unidadeId}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...buildAuthHeaders() },
+    body: JSON.stringify({ status, motivo: motivo || undefined }),
+  })
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, 'Falha ao atualizar o status da unidade'))
+  }
+  const raw: { id: number; unitNumber: number; status: StatusEquipamento } = await response.json()
+  return { id: String(raw.id), unitNumber: raw.unitNumber, status: raw.status }
 }

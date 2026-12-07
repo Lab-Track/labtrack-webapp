@@ -34,11 +34,13 @@ interface LoanSummaryResponse {
   quantity: number
   studentName: string
   studentRegistrationNumber: string | null
+  professorId: number
   professorName: string
   technicianName: string
   checkoutDate: string
   expectedReturnDate: string
   loanStatus: string
+  notes: string | null
 }
 
 function mapLoanStatus(loanStatus: string): StatusEmprestimo {
@@ -58,6 +60,8 @@ function mapLoanSummary(loan: LoanSummaryResponse): Emprestimo {
       telefone: '',
     },
     professor: loan.professorName,
+    professorId: String(loan.professorId),
+    observacoes: loan.notes,
     tecnicoResponsavel: loan.technicianName,
     dataSaida: loan.checkoutDate,
     previsaoDevolucao: loan.expectedReturnDate,
@@ -151,6 +155,8 @@ async function registrarEmprestimoMock(
     quantidade: input.quantidade,
     aluno: input.aluno,
     professor: professor?.nome ?? '',
+    professorId: input.professorId,
+    observacoes: null,
     tecnicoResponsavel: TECNICO_RESPONSAVEL,
     dataSaida: agora.toISOString(),
     previsaoDevolucao: new Date(`${input.previsaoDevolucao}T${HORA_LIMITE_DEVOLUCAO}`).toISOString(),
@@ -212,6 +218,8 @@ export async function registrarEmprestimo(
     quantidade: loan.items?.length ?? input.quantidade,
     aluno: input.aluno,
     professor: loan.professorName,
+    professorId: input.professorId,
+    observacoes: null,
     tecnicoResponsavel: TECNICO_RESPONSAVEL,
     dataSaida: loan.checkoutDate,
     previsaoDevolucao: loan.expectedReturnDate,
@@ -249,5 +257,44 @@ export async function registrarDevolucao(input: RegistrarDevolucaoInput): Promis
   })
   if (!response.ok) {
     throw new Error(await parseErrorMessage(response, 'Falha ao registrar devolução'))
+  }
+}
+
+export interface AtualizarEmprestimoInput {
+  id: string
+  professorId: string
+  previsaoDevolucao: string // 'YYYY-MM-DD'
+  observacoes: string | null
+}
+
+async function atualizarEmprestimoMock(input: AtualizarEmprestimoInput): Promise<void> {
+  await delay(400)
+  const emprestimo = MOCK_EMPRESTIMOS.find((item) => item.id === input.id)
+  if (!emprestimo) {
+    throw new Error(`Empréstimo não encontrado: ${input.id}`)
+  }
+  const professor = PROFESSORES_MOCK.find((item) => item.id === input.professorId)
+  emprestimo.professorId = input.professorId
+  emprestimo.professor = professor?.nome ?? emprestimo.professor
+  emprestimo.previsaoDevolucao = new Date(
+    `${input.previsaoDevolucao}T${HORA_LIMITE_DEVOLUCAO}`
+  ).toISOString()
+  emprestimo.observacoes = input.observacoes
+}
+
+export async function atualizarEmprestimo(input: AtualizarEmprestimoInput): Promise<void> {
+  if (USE_MOCK) return atualizarEmprestimoMock(input)
+
+  const response = await fetch(`${API_URL}/api/loans/${input.id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...buildAuthHeaders() },
+    body: JSON.stringify({
+      professorId: Number(input.professorId),
+      previsaoDevolucao: `${input.previsaoDevolucao}T${HORA_LIMITE_DEVOLUCAO}`,
+      observacoes: input.observacoes || undefined,
+    }),
+  })
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, 'Falha ao atualizar o empréstimo'))
   }
 }
