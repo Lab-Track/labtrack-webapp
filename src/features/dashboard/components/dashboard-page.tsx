@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeftRight, AlertTriangle, Cpu, Wrench } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { formatDate, formatDateTime } from '@/lib/utils'
-import { TECNICO_RESPONSAVEL } from '@/features/loans/mock-data'
+import { getUsuario } from '@/lib/auth'
 import { useEmprestimos } from '@/features/loans/use-loans'
 import { LoanStatusBadge } from '@/features/loans/components/loan-status-badge'
 import { useEquipamentosEmManutencao, useEquipmentCounts } from '../use-dashboard'
@@ -15,7 +15,7 @@ const RECENTES_LIMITE = 3
 const MANUTENCAO_PREVIEW_LIMITE = 2
 
 export function DashboardPage() {
-  const primeiroNome = TECNICO_RESPONSAVEL.split(' ')[0]
+  const primeiroNome = getUsuario().nome.split(' ')[0]
   const emprestimosQuery = useEmprestimos()
   const equipamentos = useEquipmentCounts()
   const manutencaoQuery = useEquipamentosEmManutencao(MANUTENCAO_PREVIEW_LIMITE)
@@ -118,7 +118,9 @@ export function DashboardPage() {
           {equipamentos.isPending ? (
             <p className="py-6 text-center text-sm text-muted-foreground">Carregando...</p>
           ) : (
-            <EquipmentStatusDonut total={equipamentos.total} porStatus={equipamentos.porStatus} />
+            <div className="flex flex-1 items-center justify-center py-2">
+              <EquipmentStatusDonut total={equipamentos.total} porStatus={equipamentos.porStatus} />
+            </div>
           )}
         </Card>
       </div>

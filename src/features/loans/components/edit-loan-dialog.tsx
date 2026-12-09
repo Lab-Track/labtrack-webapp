@@ -169,7 +169,7 @@ export function EditLoanDialog({
               Cancelar
             </Button>
             <Button type="submit" disabled={isSubmitting || mutation.isPending}>
-              <Check className="size-4" />
+              <Check className="icon-pop size-4" />
               Salvar alterações
             </Button>
           </DialogFooter>

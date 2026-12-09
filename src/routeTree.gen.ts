@@ -15,6 +15,7 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAlertsIndexRouteImport } from './routes/_app/alerts.index'
 import { Route as AppEquipmentIndexRouteImport } from './routes/_app/equipment.index'
 import { Route as AppEquipmentIdRouteImport } from './routes/_app/equipment.$id'
+import { Route as AppHistoryIndexRouteImport } from './routes/_app/history.index'
 import { Route as AppLoansIndexRouteImport } from './routes/_app/loans.index'
 import { Route as AppStudentsIndexRouteImport } from './routes/_app/students.index'
 import { Route as AppStudentsMatriculaRouteImport } from './routes/_app/students.$matricula'
@@ -48,6 +49,11 @@ const AppEquipmentIdRoute = AppEquipmentIdRouteImport.update({
   path: '/equipment/$id',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppHistoryIndexRoute = AppHistoryIndexRouteImport.update({
+  id: '/history/',
+  path: '/history/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppLoansIndexRoute = AppLoansIndexRouteImport.update({
   id: '/loans/',
   path: '/loans/',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/students/$matricula': typeof AppStudentsMatriculaRoute
   '/alerts/': typeof AppAlertsIndexRoute
   '/equipment/': typeof AppEquipmentIndexRoute
+  '/history/': typeof AppHistoryIndexRoute
   '/loans/': typeof AppLoansIndexRoute
   '/students/': typeof AppStudentsIndexRoute
 }
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/students/$matricula': typeof AppStudentsMatriculaRoute
   '/alerts': typeof AppAlertsIndexRoute
   '/equipment': typeof AppEquipmentIndexRoute
+  '/history': typeof AppHistoryIndexRoute
   '/loans': typeof AppLoansIndexRoute
   '/students': typeof AppStudentsIndexRoute
 }
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/_app/students/$matricula': typeof AppStudentsMatriculaRoute
   '/_app/alerts/': typeof AppAlertsIndexRoute
   '/_app/equipment/': typeof AppEquipmentIndexRoute
+  '/_app/history/': typeof AppHistoryIndexRoute
   '/_app/loans/': typeof AppLoansIndexRoute
   '/_app/students/': typeof AppStudentsIndexRoute
 }
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/students/$matricula'
     | '/alerts/'
     | '/equipment/'
+    | '/history/'
     | '/loans/'
     | '/students/'
   fileRoutesByTo: FileRoutesByTo
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
     | '/students/$matricula'
     | '/alerts'
     | '/equipment'
+    | '/history'
     | '/loans'
     | '/students'
   id:
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '/_app/students/$matricula'
     | '/_app/alerts/'
     | '/_app/equipment/'
+    | '/_app/history/'
     | '/_app/loans/'
     | '/_app/students/'
   fileRoutesById: FileRoutesById
@@ -179,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEquipmentIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/history/': {
+      id: '/_app/history/'
+      path: '/history'
+      fullPath: '/history/'
+      preLoaderRoute: typeof AppHistoryIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/loans/': {
       id: '/_app/loans/'
       path: '/loans'
@@ -209,6 +228,7 @@ interface AppRouteRouteChildren {
   AppStudentsMatriculaRoute: typeof AppStudentsMatriculaRoute
   AppAlertsIndexRoute: typeof AppAlertsIndexRoute
   AppEquipmentIndexRoute: typeof AppEquipmentIndexRoute
+  AppHistoryIndexRoute: typeof AppHistoryIndexRoute
   AppLoansIndexRoute: typeof AppLoansIndexRoute
   AppStudentsIndexRoute: typeof AppStudentsIndexRoute
 }
@@ -219,6 +239,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppStudentsMatriculaRoute: AppStudentsMatriculaRoute,
   AppAlertsIndexRoute: AppAlertsIndexRoute,
   AppEquipmentIndexRoute: AppEquipmentIndexRoute,
+  AppHistoryIndexRoute: AppHistoryIndexRoute,
   AppLoansIndexRoute: AppLoansIndexRoute,
   AppStudentsIndexRoute: AppStudentsIndexRoute,
 }

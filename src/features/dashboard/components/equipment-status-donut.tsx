@@ -12,8 +12,12 @@ const DONUT_LABELS: Record<string, string> = {
   INATIVO: 'Inativos',
 }
 
-const RADIUS = 54
+// O anel precisa caber inteiro no viewBox (0–120): raio + metade da espessura ≤ 60.
+// Com 54 + 8 = 62 a borda passava 2 unidades do limite e o SVG cortava o anel.
+const VIEWBOX = 120
+const CENTER = VIEWBOX / 2
 const STROKE_WIDTH = 16
+const RADIUS = CENTER - STROKE_WIDTH / 2 - 2
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
 export function EquipmentStatusDonut({
@@ -26,10 +30,10 @@ export function EquipmentStatusDonut({
   let offset = 0
 
   return (
-    <div className="flex items-center gap-5">
-      <div className="relative size-[135px] shrink-0">
-        <svg viewBox="0 0 120 120" className="-rotate-90 size-full">
-          <circle cx="60" cy="60" r={RADIUS} fill="none" stroke="#F2F2F9" strokeWidth={STROKE_WIDTH} />
+    <div className="flex w-full max-w-md flex-wrap items-center justify-center gap-x-10 gap-y-4">
+      <div className="relative size-40 shrink-0">
+        <svg viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`} className="size-full -rotate-90 overflow-visible">
+          <circle cx={CENTER} cy={CENTER} r={RADIUS} fill="none" stroke="#F2F2F9" strokeWidth={STROKE_WIDTH} />
           {total > 0
             ? porStatus.map(({ status, total: statusTotal }) => {
                 if (statusTotal === 0) return null
@@ -38,8 +42,8 @@ export function EquipmentStatusDonut({
                 const segment = (
                   <circle
                     key={status}
-                    cx="60"
-                    cy="60"
+                    cx={CENTER}
+                    cy={CENTER}
                     r={RADIUS}
                     fill="none"
                     stroke={DONUT_COLORS[status]}
@@ -54,12 +58,12 @@ export function EquipmentStatusDonut({
             : null}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-lg font-bold text-foreground">{total}</span>
-          <span className="text-[10px] text-muted-foreground">total</span>
+          <span className="text-2xl font-bold text-foreground">{total}</span>
+          <span className="text-xs text-muted-foreground">total</span>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2">
+      <div className="flex min-w-44 flex-1 flex-col gap-2.5">
         {porStatus.map(({ status, total: statusTotal }) => (
           <div key={status} className="flex items-center gap-2">
             <span

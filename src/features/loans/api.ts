@@ -1,6 +1,6 @@
-import { getToken } from '@/lib/auth'
+import { getToken, getUsuario } from '@/lib/auth'
 import { MOCK_EQUIPAMENTOS } from '@/features/equipment/mock-data'
-import { MOCK_ALUNOS, MOCK_EMPRESTIMOS, PROFESSORES_MOCK, TECNICO_RESPONSAVEL } from './mock-data'
+import { MOCK_ALUNOS, MOCK_EMPRESTIMOS, PROFESSORES_MOCK } from './mock-data'
 import { ESTADO_RETIRADA_PADRAO } from './types'
 import type { AlunoResumo, Emprestimo, Professor, StatusEmprestimo } from './types'
 
@@ -157,7 +157,7 @@ async function registrarEmprestimoMock(
     professor: professor?.nome ?? '',
     professorId: input.professorId,
     observacoes: null,
-    tecnicoResponsavel: TECNICO_RESPONSAVEL,
+    tecnicoResponsavel: getUsuario().nome,
     dataSaida: agora.toISOString(),
     previsaoDevolucao: new Date(`${input.previsaoDevolucao}T${HORA_LIMITE_DEVOLUCAO}`).toISOString(),
     status: 'EMPRESTADO',
@@ -220,7 +220,7 @@ export async function registrarEmprestimo(
     professor: loan.professorName,
     professorId: input.professorId,
     observacoes: null,
-    tecnicoResponsavel: TECNICO_RESPONSAVEL,
+    tecnicoResponsavel: getUsuario().nome,
     dataSaida: loan.checkoutDate,
     previsaoDevolucao: loan.expectedReturnDate,
     status: 'EMPRESTADO',

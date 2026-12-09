@@ -64,7 +64,7 @@ export function StudentProfilePage({ matricula }: { matricula: string }) {
         to="/students"
         className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft className="icon-nudge-left size-4" />
         Voltar para Alunos
       </Link>
 

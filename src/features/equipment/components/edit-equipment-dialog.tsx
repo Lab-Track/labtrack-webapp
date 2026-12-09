@@ -169,7 +169,7 @@ export function EditEquipmentDialog({
           <div className="flex flex-col gap-1">
             <Label>Foto de identificação</Label>
             <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-input bg-muted/40 px-3 py-2.5 text-sm">
-              <Camera className="size-5 shrink-0 text-muted-foreground" />
+              <Camera className="icon-pop size-5 shrink-0 text-muted-foreground" />
               <span className="flex-1 truncate">
                 {foto ? `${foto.name} · ${(foto.size / 1024).toFixed(0)} KB` : 'Clique para substituir a foto atual'}
               </span>

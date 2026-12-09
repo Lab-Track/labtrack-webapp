@@ -120,7 +120,7 @@ export function ExtendLoanDialog({
               Cancelar
             </Button>
             <Button type="submit" disabled={isSubmitting || mutation.isPending}>
-              <CalendarClock className="size-4" />
+              <CalendarClock className="icon-wiggle size-4" />
               Confirmar prorrogação
             </Button>
           </DialogFooter>

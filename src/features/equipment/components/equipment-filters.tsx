@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react'
+import { FileSpreadsheet, Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -21,6 +21,7 @@ export interface EquipmentFiltersProps {
   projetos: Projeto[]
   total: number
   onNewEquipment: () => void
+  onImportCsv: () => void
 }
 
 export function EquipmentFilters({
@@ -33,6 +34,7 @@ export function EquipmentFilters({
   projetos,
   total,
   onNewEquipment,
+  onImportCsv,
 }: EquipmentFiltersProps) {
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-4">
@@ -89,11 +91,22 @@ export function EquipmentFilters({
 
       <Button
         type="button"
+        variant="outline"
         className="ml-auto h-11 px-5 text-base"
+        size="lg"
+        onClick={onImportCsv}
+      >
+        <FileSpreadsheet className="icon-lift size-4" />
+        Importar CSV
+      </Button>
+      <Button
+        type="button"
+        className="h-11 px-5 text-base"
         size="lg"
         onClick={onNewEquipment}
       >
-        + Cadastrar equipamento
+        <Plus className="icon-turn size-4" />
+        Cadastrar equipamento
       </Button>
     </div>
   )

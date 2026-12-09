@@ -41,7 +41,7 @@ export function EquipmentCard({
         <div
           className={`flex h-28 items-center justify-center ${background}`}
         >
-          <Icon className="size-8 text-foreground/70" />
+          <Icon className="icon-pop size-8 text-foreground/70" />
         </div>
       )}
       <div className="flex flex-col gap-1 p-4">

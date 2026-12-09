@@ -34,7 +34,7 @@ export function EquipmentDangerZone({ equipamento }: { equipamento: Equipamento 
             className="mt-2 w-full justify-start"
             disabled={blocked || excluir.isPending}
           >
-            <Trash2 className="size-4" />
+            <Trash2 className="icon-shake size-4" />
             Excluir equipamento
           </Button>
         </AlertDialogTrigger>
