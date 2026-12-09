@@ -71,6 +71,29 @@ O projeto estará disponível em `http://localhost:5173` (ou outra porta, caso a
 | `npm run preview` | Serve localmente a build de produção gerada |
 | `npm run lint` | Executa o ESLint para checar problemas no código |
 
+## Deploy
+
+O deploy do front é feito na [Vercel](https://vercel.com), importando este repositório diretamente.
+
+### Variáveis de ambiente
+
+Configure em **Project Settings → Environment Variables**, para os ambientes **Production** e **Preview**:
+
+| Variável | Valor |
+|---|---|
+| `VITE_API_URL` | URL da API em cada ambiente (ex. `https://labtrack-api-dev.fabitz.com.br` para dev) |
+| `VITE_USE_MOCK_API` | `false` — essencial para não cair em mock (veja a seção [Configuração do ambiente](#configuração-do-ambiente): sem essa variável, ou com qualquer valor diferente de `false`, o app usa dados fake) |
+
+**Atenção:** essas variáveis são do Vite (prefixo `VITE_`), então são embutidas no bundle **durante o build**, não lidas em runtime. Qualquer alteração nelas exige um **novo deploy/rebuild** na Vercel para ter efeito — só trocar a variável no painel e não disparar um redeploy não muda nada no site já publicado.
+
+### vercel.json
+
+O arquivo [`vercel.json`](./vercel.json) na raiz configura o rewrite de SPA, necessário porque o roteamento é feito no client (TanStack Router): qualquer rota (`/alunos`, `/equipamentos/123` etc.) precisa cair no `index.html` para o React Router assumir, senão a Vercel retorna 404 ao acessar a rota diretamente ou recarregar a página.
+
+### CORS na API
+
+A API (deploy via Coolify) bloqueia por CORS por padrão. É preciso adicionar a URL do front publicado na Vercel (ex. `https://labtrack-webapp.vercel.app`, e o domínio de cada Preview, se aplicável) na variável `CORS_ALLOWED_ORIGINS` configurada no Coolify — sem isso, as chamadas da UI para a API são bloqueadas pelo navegador mesmo com a API no ar.
+
 ## Adicionando componentes do shadcn/ui
 
 Para adicionar novos componentes prontos do shadcn/ui ao projeto:
