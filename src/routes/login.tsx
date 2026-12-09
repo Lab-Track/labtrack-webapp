@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/card'
 import { Logo, LogoFull } from '@/components/layout/logo'
 import { nomeAPartirDoLogin, setToken, setUsuario } from '@/lib/auth'
 import { autenticar } from '@/features/auth/api'
+import { useResumoPublico } from '@/features/auth/public-summary'
 import textureDots from '@/assets/login/texture-dots.svg'
 import glowEllipse from '@/assets/login/glow-ellipse.svg'
 
@@ -29,6 +30,7 @@ type LoginForm = z.infer<typeof loginSchema>
 function Login() {
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
+  const { data: resumo } = useResumoPublico()
   const {
     register,
     handleSubmit,
@@ -82,16 +84,25 @@ function Login() {
           </p>
         </div>
 
-        <div className="relative flex flex-wrap justify-center gap-2">
-          <div className="rounded-md border border-white/10 bg-white/5 px-3 py-1 text-body-sm">
-            <strong>128</strong> equipamentos
-          </div>
-          <div className="rounded-md border border-white/10 bg-white/5 px-3 py-1 text-body-sm">
-            <strong>36</strong> emprestados agora
-          </div>
-          <div className="rounded-md border border-white/10 bg-white/5 px-3 py-1 text-body-sm">
-            <strong>3</strong> pendências
-          </div>
+        {/* Números reais do laboratório; se a API não responder, os chips somem em vez de
+            mostrar valores falsos. A altura fica reservada pra o layout não pular. */}
+        <div className="relative flex min-h-7 flex-wrap justify-center gap-2">
+          {resumo ? (
+            <>
+              <div className="rounded-md border border-white/10 bg-white/5 px-3 py-1 text-body-sm animate-in fade-in">
+                <strong>{resumo.totalEquipamentos}</strong>{' '}
+                {resumo.totalEquipamentos === 1 ? 'equipamento' : 'equipamentos'}
+              </div>
+              <div className="rounded-md border border-white/10 bg-white/5 px-3 py-1 text-body-sm animate-in fade-in">
+                <strong>{resumo.emprestadosAgora}</strong>{' '}
+                {resumo.emprestadosAgora === 1 ? 'emprestado agora' : 'emprestados agora'}
+              </div>
+              <div className="rounded-md border border-white/10 bg-white/5 px-3 py-1 text-body-sm animate-in fade-in">
+                <strong>{resumo.pendencias}</strong>{' '}
+                {resumo.pendencias === 1 ? 'pendência' : 'pendências'}
+              </div>
+            </>
+          ) : null}
         </div>
       </div>
 
