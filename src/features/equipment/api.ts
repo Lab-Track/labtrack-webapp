@@ -225,6 +225,33 @@ export async function fetchHistoricoEquipamento(
   return springPage.content.map(mapHistoricoItem)
 }
 
+const HISTORICO_COMPLETO_PAGE_SIZE = 100
+
+// Percorre todas as páginas do histórico do equipamento (o endpoint limita size a 100).
+export async function fetchHistoricoEquipamentoCompleto(
+  id: string
+): Promise<HistoricoEquipamentoItem[]> {
+  if (USE_MOCK) return fetchHistoricoEquipamentoMock(id)
+
+  const items: HistoricoEquipamentoItem[] = []
+  let page = 0
+  let totalPages = 1
+  while (page < totalPages) {
+    const response = await fetch(
+      `${API_URL}/api/equipment/${id}/history?page=${page}&size=${HISTORICO_COMPLETO_PAGE_SIZE}`,
+      { headers: buildAuthHeaders() }
+    )
+    if (!response.ok) {
+      throw new Error(`Falha ao buscar histórico: ${response.status}`)
+    }
+    const springPage: SpringPage<EquipmentHistoryResponse> = await response.json()
+    items.push(...springPage.content.map(mapHistoricoItem))
+    totalPages = springPage.totalPages
+    page += 1
+  }
+  return items
+}
+
 export async function fetchProjetos(): Promise<Projeto[]> {
   if (USE_MOCK) return fetchProjetosMock()
 
@@ -302,8 +329,33 @@ async function uploadFotoEquipamento(foto: File): Promise<string> {
   return body.fotoUrl
 }
 
-async function criarEquipamentoMock(input: CadastrarEquipamentoInput): Promise<Equipamento> {
+// Cadastro com a foto já enviada (fotoUrl) — usado pelo formulário e pela importação por CSV.
+export interface NovoEquipamentoInput {
+  nome: string
+  laboratorio: string
+  categoria: string
+  quantidade: number
+  status: StatusEquipamento
+  projetoId: string | null
+  fotoUrl: string
+}
+
+export async function enviarFotoEquipamento(foto: File): Promise<string> {
+  if (USE_MOCK) {
+    await delay(MOCK_DELAY_MS)
+    return `mock/equipamentos/${foto.name}`
+  }
+  return uploadFotoEquipamento(foto)
+}
+
+async function cadastrarEquipamentoMock(input: NovoEquipamentoInput): Promise<Equipamento> {
   await delay(MOCK_DELAY_MS)
+  const projeto = input.projetoId
+    ? MOCK_PROJETOS.find((item) => item.id === input.projetoId) ?? null
+    : null
+  if (input.projetoId && !projeto) {
+    throw new Error(`Projeto não encontrado: ${input.projetoId}`)
+  }
   const novoId = String(Math.max(0, ...MOCK_EQUIPAMENTOS.map((item) => Number(item.id))) + 1)
   const equipamento: Equipamento = {
     id: novoId,
@@ -314,32 +366,29 @@ async function criarEquipamentoMock(input: CadastrarEquipamentoInput): Promise<E
     categoria: input.categoria || 'Sem categoria',
     laboratorio: input.laboratorio,
     bancada: null,
-    qtdDisponivel: input.quantidade,
+    qtdDisponivel: input.status === 'DISPONIVEL' ? input.quantidade : 0,
     qtdTotal: input.quantidade,
-    projeto: null,
+    projeto,
     cadastradoEm: new Date().toISOString(),
   }
   MOCK_EQUIPAMENTOS.unshift(equipamento)
   return equipamento
 }
 
-export async function criarEquipamento(
-  input: CadastrarEquipamentoInput
-): Promise<Equipamento> {
-  if (USE_MOCK) return criarEquipamentoMock(input)
-
-  const fotoUrl = await uploadFotoEquipamento(input.foto)
+export async function cadastrarEquipamento(input: NovoEquipamentoInput): Promise<Equipamento> {
+  if (USE_MOCK) return cadastrarEquipamentoMock(input)
 
   const response = await fetch(`${API_URL}/api/equipment`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...buildAuthHeaders() },
     body: JSON.stringify({
       nome: input.nome,
-      fotoUrl,
+      fotoUrl: input.fotoUrl,
       status: input.status,
       categoria: input.categoria || undefined,
       laboratorio: input.laboratorio,
       qtdTotal: input.quantidade,
+      projetoId: input.projetoId ? Number(input.projetoId) : undefined,
     }),
   })
   if (!response.ok) {
@@ -347,6 +396,21 @@ export async function criarEquipamento(
   }
   const raw: EquipamentoApiResponse = await response.json()
   return normalizeEquipamento(raw)
+}
+
+export async function criarEquipamento(
+  input: CadastrarEquipamentoInput
+): Promise<Equipamento> {
+  const fotoUrl = await enviarFotoEquipamento(input.foto)
+  return cadastrarEquipamento({
+    nome: input.nome,
+    laboratorio: input.laboratorio,
+    categoria: input.categoria,
+    quantidade: input.quantidade,
+    status: input.status,
+    projetoId: null,
+    fotoUrl,
+  })
 }
 
 async function atualizarEquipamentoMock(

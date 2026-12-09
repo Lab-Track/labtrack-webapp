@@ -46,7 +46,7 @@ export function AlertsPage() {
                     size="sm"
                     onClick={() => notificarAluno(alerta.alunoNome!)}
                   >
-                    <Bell className="size-3.5" />
+                    <Bell className="icon-ring size-3.5" />
                     Notificar aluno
                   </Button>
                 ) : null}

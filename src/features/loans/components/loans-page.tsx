@@ -85,7 +85,7 @@ export function LoansPage() {
           size="lg"
           onClick={() => setNewLoanOpen(true)}
         >
-          <Plus className="size-4" />
+          <Plus className="icon-turn size-4" />
           Novo empréstimo
         </Button>
       </div>
@@ -158,7 +158,7 @@ export function LoansPage() {
                           variant="outline"
                           onClick={() => setExtendTarget(emprestimo)}
                         >
-                          <CalendarClock className="size-3.5" />
+                          <CalendarClock className="icon-wiggle size-3.5" />
                           Prorrogar
                         </Button>
                         <Button
@@ -167,7 +167,7 @@ export function LoansPage() {
                           variant="outline"
                           onClick={() => setEditTarget(emprestimo)}
                         >
-                          <Pencil className="size-3.5" />
+                          <Pencil className="icon-shake size-3.5" />
                           Editar
                         </Button>
                         <Button

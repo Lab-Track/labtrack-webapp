@@ -66,7 +66,7 @@ export function EquipmentDetailSummary({
         </div>
 
         <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-          <Pencil className="size-4" />
+          <Pencil className="icon-shake size-4" />
           Editar
         </Button>
       </div>

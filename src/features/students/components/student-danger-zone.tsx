@@ -39,7 +39,7 @@ export function StudentDangerZone({
             className="mt-2 w-full justify-start"
             disabled={temEmprestimoAtivo || excluir.isPending}
           >
-            <Trash2 className="size-4" />
+            <Trash2 className="icon-shake size-4" />
             Excluir aluno
           </Button>
         </AlertDialogTrigger>

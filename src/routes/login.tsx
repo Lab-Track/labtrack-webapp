@@ -2,14 +2,15 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { User, Lock, ArrowRight, Info } from 'lucide-react'
+import { useState } from 'react'
+import { User, Lock, ArrowRight, Info, Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card } from '@/components/ui/card'
 import { Logo, LogoFull } from '@/components/layout/logo'
-import { setToken } from '@/lib/auth'
+import { nomeAPartirDoLogin, setToken, setUsuario } from '@/lib/auth'
 import { autenticar } from '@/features/auth/api'
 import textureDots from '@/assets/login/texture-dots.svg'
 import glowEllipse from '@/assets/login/glow-ellipse.svg'
@@ -27,6 +28,7 @@ type LoginForm = z.infer<typeof loginSchema>
 
 function Login() {
   const navigate = useNavigate()
+  const [showPassword, setShowPassword] = useState(false)
   const {
     register,
     handleSubmit,
@@ -37,8 +39,9 @@ function Login() {
 
   async function onSubmit(data: LoginForm) {
     try {
-      const { token } = await autenticar(data)
+      const { token, name } = await autenticar(data)
       setToken(token)
+      setUsuario({ login: data.login, nome: name || nomeAPartirDoLogin(data.login) })
       navigate({ to: '/' })
     } catch (error) {
       toast.error(
@@ -79,7 +82,7 @@ function Login() {
           </p>
         </div>
 
-        <div className="relative flex gap-2">
+        <div className="relative flex flex-wrap justify-center gap-2">
           <div className="rounded-md border border-white/10 bg-white/5 px-3 py-1 text-body-sm">
             <strong>128</strong> equipamentos
           </div>
@@ -140,12 +143,26 @@ function Login() {
                 <Lock className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-placeholder" />
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
-                  className="pl-8"
+                  className="pr-9 pl-8"
                   aria-invalid={!!errors.password}
                   {...register('password')}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-placeholder transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                  aria-pressed={showPassword}
+                  title={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                >
+                  {showPassword ? (
+                    <EyeOff key="ocultar" className="icon-swap size-4" />
+                  ) : (
+                    <Eye key="mostrar" className="icon-swap size-4" />
+                  )}
+                </button>
               </div>
               {errors.password && (
                 <span className="text-body-sm text-destructive">
@@ -157,7 +174,7 @@ function Login() {
             <Button type="submit" disabled={isSubmitting} className="mt-1">
               {isSubmitting ? 'Entrando...' : (
                 <>
-                  Entrar <ArrowRight className="size-4" />
+                  Entrar <ArrowRight className="icon-nudge-right size-4" />
                 </>
               )}
             </Button>

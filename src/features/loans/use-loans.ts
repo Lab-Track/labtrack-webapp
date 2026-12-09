@@ -31,6 +31,7 @@ export function useRegistrarEmprestimo() {
       queryClient.invalidateQueries({ queryKey: ['emprestimos'] })
       queryClient.invalidateQueries({ queryKey: ['equipamentos'] })
       queryClient.invalidateQueries({ queryKey: ['alunos'] })
+      queryClient.invalidateQueries({ queryKey: ['historico'] })
       toast.success('Empréstimo registrado com sucesso.')
     },
     onError: (error) => {
@@ -63,6 +64,7 @@ export function useRegistrarDevolucao() {
       queryClient.invalidateQueries({ queryKey: ['emprestimos'] })
       queryClient.invalidateQueries({ queryKey: ['equipamentos'] })
       queryClient.invalidateQueries({ queryKey: ['alunos'] })
+      queryClient.invalidateQueries({ queryKey: ['historico'] })
       toast.success('Devolução registrada com sucesso.')
     },
     onError: (error) => {

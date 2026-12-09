@@ -224,7 +224,7 @@ export function ReturnLoanDialog({
           <div className="flex flex-col gap-1">
             <Label>Foto do estado na devolução *</Label>
             <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-input bg-muted/40 px-3 py-2.5 text-sm">
-              <ImageIcon className="size-5 shrink-0 text-muted-foreground" />
+              <ImageIcon className="icon-pop size-5 shrink-0 text-muted-foreground" />
               <span className="flex-1 truncate">
                 {foto
                   ? `${foto.name} · ${(foto.size / 1024).toFixed(0)} KB`

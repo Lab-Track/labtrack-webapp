@@ -10,6 +10,8 @@ export interface CredenciaisLogin {
 export interface LoginResponse {
   token: string
   expiresAt: string
+  // Ainda não enviado pela API; quando vier, é usado no lugar do nome derivado do login.
+  name?: string
 }
 
 function delay(ms: number): Promise<void> {

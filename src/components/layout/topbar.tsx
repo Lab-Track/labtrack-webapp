@@ -1,5 +1,5 @@
 import { Bell, ChevronDown, LogOut } from 'lucide-react'
-import { useMatches, useNavigate } from '@tanstack/react-router'
+import { Link, useMatches, useNavigate } from '@tanstack/react-router'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -8,12 +8,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { clearToken } from '@/lib/auth'
+import { clearToken, getUsuario, iniciais } from '@/lib/auth'
+import { useAlertas } from '@/features/alerts/use-alerts'
 
 export function Topbar() {
   const matches = useMatches()
   const navigate = useNavigate()
   const { title, subtitle } = matches[matches.length - 1].staticData
+  const usuario = getUsuario()
+  const { alertas } = useAlertas()
 
   function handleLogout() {
     clearToken()
@@ -31,25 +34,38 @@ export function Topbar() {
         </div>
       ) : null}
       <div className="ml-auto flex items-center gap-3">
-        <Button type="button" variant="outline" size="icon">
-          <Bell className="size-4" />
+        <Button asChild variant="outline" size="icon" className="relative">
+          <Link
+            to="/alerts"
+            aria-label={
+              alertas.length > 0 ? `Alertas: ${alertas.length} pendente(s)` : 'Alertas'
+            }
+            title="Alertas"
+          >
+            <Bell className="icon-ring size-4" />
+            {alertas.length > 0 ? (
+              <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-semibold text-white">
+                {alertas.length > 9 ? '9+' : alertas.length}
+              </span>
+            ) : null}
+          </Link>
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 hover:bg-muted"
+              className="group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 hover:bg-muted"
             >
               <Avatar size="sm">
-                <AvatarFallback>KO</AvatarFallback>
+                <AvatarFallback>{iniciais(usuario.nome)}</AvatarFallback>
               </Avatar>
-              <span className="text-sm font-medium text-foreground">Kênia</span>
-              <ChevronDown className="size-3.5 text-muted-foreground" />
+              <span className="text-sm font-medium text-foreground">{usuario.nome}</span>
+              <ChevronDown className="size-3.5 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem variant="destructive" onSelect={handleLogout}>
-              <LogOut className="size-4" />
+              <LogOut className="icon-nudge-right size-4" />
               Sair
             </DropdownMenuItem>
           </DropdownMenuContent>
