@@ -4,6 +4,7 @@ import { EquipmentFilters } from './equipment-filters'
 import { EquipmentGrid } from './equipment-grid'
 import { ImportEquipmentDialog } from './import-equipment-dialog'
 import { NewEquipmentDialog } from './new-equipment-dialog'
+import { NewProjectDialog } from './new-project-dialog'
 import type { StatusEquipamento } from '../types'
 import { useEquipmentList } from '../use-equipment'
 import { useProjects } from '../use-projects'
@@ -13,6 +14,7 @@ export function EquipmentPage() {
   const [status, setStatus] = useState<StatusEquipamento | null>(null)
   const [projetoId, setProjetoId] = useState<string | null>(null)
   const [newEquipmentOpen, setNewEquipmentOpen] = useState(false)
+  const [newProjectOpen, setNewProjectOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const debouncedSearch = useDebouncedValue(search, 300)
 
@@ -41,6 +43,7 @@ export function EquipmentPage() {
         total={total}
         onNewEquipment={() => setNewEquipmentOpen(true)}
         onImportCsv={() => setImportOpen(true)}
+        onNewProject={() => setNewProjectOpen(true)}
       />
 
       <EquipmentGrid
@@ -52,6 +55,7 @@ export function EquipmentPage() {
       />
 
       <NewEquipmentDialog open={newEquipmentOpen} onOpenChange={setNewEquipmentOpen} />
+      <NewProjectDialog open={newProjectOpen} onOpenChange={setNewProjectOpen} />
       <ImportEquipmentDialog
         open={importOpen}
         onOpenChange={setImportOpen}

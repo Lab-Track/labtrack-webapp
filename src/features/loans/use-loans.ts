@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
   atualizarEmprestimo,
+  cadastrarProfessor,
   fetchEmprestimos,
   fetchProfessores,
   registrarDevolucao,
@@ -19,6 +20,22 @@ export function useProfessores() {
   return useQuery({
     queryKey: ['professores'],
     queryFn: fetchProfessores,
+  })
+}
+
+export function useCadastrarProfessor() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: cadastrarProfessor,
+    // O retorno faz a mutation esperar a lista atualizada antes de selecionar o novo professor.
+    onSuccess: () => {
+      toast.success('Professor cadastrado com sucesso.')
+      return queryClient.invalidateQueries({ queryKey: ['professores'] })
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível cadastrar o professor.')
+    },
   })
 }
 

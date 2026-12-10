@@ -87,7 +87,8 @@ export async function fetchEmprestimos(): Promise<Emprestimo[]> {
 
 async function fetchProfessoresMock(): Promise<Professor[]> {
   await delay(MOCK_DELAY_MS)
-  return PROFESSORES_MOCK
+  // Cópia: devolver o próprio array, alterado no cadastro, esconderia a mudança do React Query.
+  return [...PROFESSORES_MOCK]
 }
 
 export async function fetchProfessores(): Promise<Professor[]> {
@@ -99,6 +100,33 @@ export async function fetchProfessores(): Promise<Professor[]> {
   }
   const professores: { id: number; name: string }[] = await response.json()
   return professores.map((item) => ({ id: String(item.id), nome: item.name }))
+}
+
+export interface CadastrarProfessorInput {
+  nome: string
+  email: string
+}
+
+async function cadastrarProfessorMock(input: CadastrarProfessorInput): Promise<Professor> {
+  await delay(MOCK_DELAY_MS)
+  const professor: Professor = { id: String(PROFESSORES_MOCK.length + 1), nome: input.nome.trim() }
+  PROFESSORES_MOCK.push(professor)
+  return professor
+}
+
+export async function cadastrarProfessor(input: CadastrarProfessorInput): Promise<Professor> {
+  if (USE_MOCK) return cadastrarProfessorMock(input)
+
+  const response = await fetch(`${API_URL}/api/professors`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...buildAuthHeaders() },
+    body: JSON.stringify({ nome: input.nome, email: input.email }),
+  })
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, 'Falha ao cadastrar o professor'))
+  }
+  const professor: { id: number; name: string } = await response.json()
+  return { id: String(professor.id), nome: professor.name }
 }
 
 async function buscarAlunoPorMatriculaMock(matricula: string): Promise<AlunoResumo | null> {

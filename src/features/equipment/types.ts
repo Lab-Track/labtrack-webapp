@@ -8,6 +8,7 @@ export type StatusEquipamento =
 export interface Projeto {
   id: string
   nome: string
+  professorId?: string
   professorResponsavel: string | null
 }
 

@@ -1,4 +1,4 @@
-import { FileSpreadsheet, Plus, Search } from 'lucide-react'
+import { FileSpreadsheet, FolderPlus, Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -22,6 +22,7 @@ export interface EquipmentFiltersProps {
   total: number
   onNewEquipment: () => void
   onImportCsv: () => void
+  onNewProject: () => void
 }
 
 export function EquipmentFilters({
@@ -35,6 +36,7 @@ export function EquipmentFilters({
   total,
   onNewEquipment,
   onImportCsv,
+  onNewProject,
 }: EquipmentFiltersProps) {
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-4">
@@ -93,6 +95,16 @@ export function EquipmentFilters({
         type="button"
         variant="outline"
         className="ml-auto h-11 px-5 text-base"
+        size="lg"
+        onClick={onNewProject}
+      >
+        <FolderPlus className="icon-pop size-4" />
+        Novo projeto
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        className="h-11 px-5 text-base"
         size="lg"
         onClick={onImportCsv}
       >
