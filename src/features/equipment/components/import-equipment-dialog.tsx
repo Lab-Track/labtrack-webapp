@@ -8,6 +8,7 @@ import {
   Download,
   FileSpreadsheet,
   FolderKanban,
+  FolderPlus,
   Layers,
 } from 'lucide-react'
 import {
@@ -27,15 +28,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { downloadCsv } from '@/lib/csv'
+import { downloadCsv, normalizarTexto } from '@/lib/csv'
 import { cn } from '@/lib/utils'
 import {
   MODELO_CSV,
   importarEquipamentos,
   lerCsvEquipamentos,
 } from '../import-csv'
-import type { ModoImportacao, ResultadoImportacao } from '../import-csv'
+import type { LinhaImportacao, ModoImportacao, ResultadoImportacao } from '../import-csv'
 import type { Projeto, StatusEquipamento } from '../types'
+import { NewProjectDialog } from './new-project-dialog'
 
 const STATUS_LABEL: Partial<Record<StatusEquipamento, string>> = {
   DISPONIVEL: 'Disponível',
@@ -66,6 +68,18 @@ const MODOS: {
 interface ArquivoCarregado {
   nome: string
   conteudo: string
+}
+
+// Nomes de projeto citados no CSV que ainda não existem, sem repetir (a mensagem é a de import-csv.ts).
+function projetosNaoEncontrados(linhas: LinhaImportacao[]): string[] {
+  const nomes = new Map<string, string>()
+  for (const { valores, erros } of linhas) {
+    const nome = valores.projeto
+    if (!nome || !erros.includes(`Projeto "${nome}" não encontrado`)) continue
+    const chave = normalizarTexto(nome)
+    if (!nomes.has(chave)) nomes.set(chave, nome)
+  }
+  return [...nomes.values()]
 }
 
 export function ImportEquipmentDialog({
@@ -114,6 +128,9 @@ function ImportEquipmentForm({
   const [progresso, setProgresso] = useState(0)
   const [resultado, setResultado] = useState<ResultadoImportacao | null>(null)
 
+  // Nome sugerido no cadastro de projeto; null = diálogo fechado.
+  const [novoProjetoNome, setNovoProjetoNome] = useState<string | null>(null)
+
   const projetoSelecionado = projetos.find((projeto) => projeto.id === projetoId) ?? null
 
   const leitura = useMemo(() => {
@@ -125,6 +142,7 @@ function ImportEquipmentForm({
   const validas = linhas.filter((linha) => linha.equipamento !== null)
   const comErro = linhas.length - validas.length
   const precisaFotoPadrao = validas.some((linha) => !linha.equipamento?.fotoUrl)
+  const projetosFaltando = projetosNaoEncontrados(linhas)
   const faltaProjeto = modo === 'projeto' && !projetoSelecionado
 
   const podeImportar =
@@ -254,7 +272,16 @@ function ImportEquipmentForm({
             </SelectContent>
           </Select>
           {projetos.length === 0 ? (
-            <span className="text-xs text-muted-foreground">Nenhum projeto cadastrado.</span>
+            <span className="flex items-center gap-2 text-xs text-muted-foreground">
+              Nenhum projeto cadastrado.
+              <button
+                type="button"
+                onClick={() => setNovoProjetoNome('')}
+                className="cursor-pointer text-primary hover:underline"
+              >
+                Cadastrar projeto
+              </button>
+            </span>
           ) : null}
         </div>
       ) : null}
@@ -317,6 +344,27 @@ function ImportEquipmentForm({
               </span>
             ) : null}
           </div>
+
+          {projetosFaltando.map((nome) => (
+            <div
+              key={nome}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm"
+            >
+              <span>
+                O projeto <strong>{nome}</strong> ainda não existe.
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={importando}
+                onClick={() => setNovoProjetoNome(nome)}
+              >
+                <FolderPlus className="icon-pop size-4" />
+                Cadastrar projeto
+              </Button>
+            </div>
+          ))}
 
           <div className="max-h-64 overflow-auto rounded-lg border border-border">
             <table className="w-full min-w-[720px] border-collapse text-sm">
@@ -420,6 +468,17 @@ function ImportEquipmentForm({
             : `Importar ${validas.length || ''} equipamento${validas.length === 1 ? '' : 's'}`}
         </Button>
       </DialogFooter>
+
+      <NewProjectDialog
+        open={novoProjetoNome !== null}
+        onOpenChange={(aberto) => {
+          if (!aberto) setNovoProjetoNome(null)
+        }}
+        nomeInicial={novoProjetoNome ?? ''}
+        onCreated={(projeto) => {
+          if (modo === 'projeto') setProjetoId(projeto.id)
+        }}
+      />
     </>
   )
 }

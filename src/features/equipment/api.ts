@@ -6,6 +6,7 @@ import type {
   UnidadeEquipamento,
 } from './types'
 import { MOCK_EQUIPAMENTOS, MOCK_HISTORICO_EQUIPAMENTOS, MOCK_PROJETOS } from './mock-data'
+import { PROFESSORES_MOCK } from '@/features/loans/mock-data'
 import { getToken } from '@/lib/auth'
 
 export const DEFAULT_PAGE_SIZE = 4
@@ -72,6 +73,7 @@ function mapSpringPage<T>(springPage: SpringPage<T>, requestedPage: number): {
 interface ProjetoApiResponse {
   id: number
   nome: string
+  professorId?: number
   professorResponsavel: string | null
 }
 
@@ -80,13 +82,19 @@ interface EquipamentoApiResponse extends Omit<Equipamento, 'id' | 'projeto'> {
   projeto: ProjetoApiResponse | null
 }
 
+function normalizeProjeto(raw: ProjetoApiResponse): Projeto {
+  return {
+    ...raw,
+    id: String(raw.id),
+    professorId: raw.professorId === undefined ? undefined : String(raw.professorId),
+  }
+}
+
 function normalizeEquipamento(raw: EquipamentoApiResponse): Equipamento {
   return {
     ...raw,
     id: String(raw.id),
-    projeto: raw.projeto
-      ? { ...raw.projeto, id: String(raw.projeto.id) }
-      : null,
+    projeto: raw.projeto ? normalizeProjeto(raw.projeto) : null,
   }
 }
 
@@ -131,7 +139,8 @@ async function fetchEquipamentosMock(
 
 async function fetchProjetosMock(): Promise<Projeto[]> {
   await delay(MOCK_DELAY_MS)
-  return MOCK_PROJETOS
+  // Cópia: devolver o próprio array, alterado no cadastro, esconderia a mudança do React Query.
+  return [...MOCK_PROJETOS]
 }
 
 async function fetchEquipamentoMock(id: string): Promise<Equipamento> {
@@ -262,7 +271,50 @@ export async function fetchProjetos(): Promise<Projeto[]> {
     throw new Error(`Falha ao buscar projetos: ${response.status}`)
   }
   const projetos: ProjetoApiResponse[] = await response.json()
-  return projetos.map((projeto) => ({ ...projeto, id: String(projeto.id) }))
+  return projetos.map(normalizeProjeto)
+}
+
+export interface CadastrarProjetoInput {
+  nome: string
+  professorId: string
+}
+
+const ERRO_PROJETO_DUPLICADO = 'Já existe um projeto com esse nome.'
+const ERRO_PROFESSOR_NAO_ENCONTRADO = 'Professor não encontrado.'
+
+async function cadastrarProjetoMock(input: CadastrarProjetoInput): Promise<Projeto> {
+  await delay(MOCK_DELAY_MS)
+  const nome = input.nome.trim()
+  if (MOCK_PROJETOS.some((item) => item.nome.toLowerCase() === nome.toLowerCase())) {
+    throw new Error(ERRO_PROJETO_DUPLICADO)
+  }
+  const professor = PROFESSORES_MOCK.find((item) => item.id === input.professorId)
+  if (!professor) throw new Error(ERRO_PROFESSOR_NAO_ENCONTRADO)
+  const projeto: Projeto = {
+    id: `proj-${MOCK_PROJETOS.length + 1}`,
+    nome,
+    professorId: professor.id,
+    professorResponsavel: professor.nome,
+  }
+  MOCK_PROJETOS.push(projeto)
+  return projeto
+}
+
+export async function cadastrarProjeto(input: CadastrarProjetoInput): Promise<Projeto> {
+  if (USE_MOCK) return cadastrarProjetoMock(input)
+
+  const response = await fetch(`${API_URL}/api/projects`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...buildAuthHeaders() },
+    body: JSON.stringify({ nome: input.nome, professorId: Number(input.professorId) }),
+  })
+  if (response.status === 409) throw new Error(ERRO_PROJETO_DUPLICADO)
+  if (response.status === 404) throw new Error(ERRO_PROFESSOR_NAO_ENCONTRADO)
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, 'Falha ao cadastrar o projeto'))
+  }
+  const raw: ProjetoApiResponse = await response.json()
+  return normalizeProjeto(raw)
 }
 
 async function excluirEquipamentoMock(id: string): Promise<void> {
